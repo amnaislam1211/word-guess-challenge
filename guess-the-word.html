@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guess the Word Game</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #ffe259, #ffa751);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    min-height: 100vh;
+    justify-content: center;
+  }
+
+  h1 {
+    color: #ff4d6d;
+    margin: 10px 0;
+  }
+
+  #message {
+    font-size: 18px;
+    margin: 10px;
+    color: #333;
+  }
+
+  #wordDisplay {
+    font-size: 2rem;
+    letter-spacing: 10px;
+    margin: 20px 0;
+  }
+
+  #letterInput {
+    padding: 10px;
+    font-size: 18px;
+    width: 50px;
+    text-align: center;
+  }
+
+  #submitBtn {
+    padding: 10px 20px;
+    font-size: 18px;
+    margin-left: 10px;
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    background-color: #ff4d6d;
+    color: white;
+  }
+
+  #attempts {
+    margin-top: 15px;
+    font-size: 18px;
+  }
+
+  #instaButton {
+    display: none;
+    margin-top: 20px;
+  }
+
+  #instaButton button {
+    padding: 10px 20px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    background-color: #ff4d6d;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  footer {
+    margin-top: 20px;
+    color: #ff4d6d;
+  }
+</style>
+</head>
+<body>
+
+<h1>Guess the Word Game</h1>
+<div id="message">Guess the word correctly to get my friend’s Instagram ID.</div>
+<div id="wordDisplay"></div>
+<input type="text" id="letterInput" maxlength="1" placeholder="A-Z">
+<button id="submitBtn">Guess</button>
+<div id="attempts">Attempts Left: 6</div>
+
+<div id="instaButton">
+  <a href="https://instagram.com/the.kmno4" target="_blank">
+    <button>Visit My Friend on Instagram</button>
+  </a>
+</div>
+
+<footer>Made by Amna Islam</footer>
+
+<script>
+const words = ["APPLE","BANANA","CHERRY","ORANGE","GRAPE","MANGO"];
+let selectedWord = words[Math.floor(Math.random() * words.length)];
+let guessedLetters = [];
+let attemptsLeft = 6;
+
+const wordDisplay = document.getElementById("wordDisplay");
+const letterInput = document.getElementById("letterInput");
+const submitBtn = document.getElementById("submitBtn");
+const attemptsDiv = document.getElementById("attempts");
+const instaButton = document.getElementById("instaButton");
+
+// Display blanks for the word
+function updateWordDisplay(){
+  let display = "";
+  for(let letter of selectedWord){
+    if(guessedLetters.includes(letter)){
+      display += letter + " ";
+    } else {
+      display += "_ ";
+    }
+  }
+  wordDisplay.textContent = display.trim();
+}
+
+// Check letter guess
+function checkGuess(){
+  const letter = letterInput.value.toUpperCase();
+  if(!letter || guessedLetters.includes(letter)) return;
+  guessedLetters.push(letter);
+
+  if(!selectedWord.includes(letter)){
+    attemptsLeft--;
+    attemptsDiv.textContent = `Attempts Left: ${attemptsLeft}`;
+    if(attemptsLeft <= 0){
+      alert(`Game Over! The word was "${selectedWord}". Try again.`);
+      resetGame();
+      return;
+    }
+  }
+
+  updateWordDisplay();
+
+  // Check win
+  const wordComplete = selectedWord.split("").every(l => guessedLetters.includes(l));
+  if(wordComplete){
+    instaButton.style.display = "block"; // show Instagram button
+  }
+
+  letterInput.value = "";
+  letterInput.focus();
+}
+
+function resetGame(){
+  selectedWord = words[Math.floor(Math.random() * words.length)];
+  guessedLetters = [];
+  attemptsLeft = 6;
+  instaButton.style.display = "none";
+  attemptsDiv.textContent = `Attempts Left: ${attemptsLeft}`;
+  updateWordDisplay();
+}
+
+// Event listeners
+submitBtn.addEventListener("click", checkGuess);
+letterInput.addEventListener("keypress", function(e){
+  if(e.key === "Enter") checkGuess();
+});
+
+// Initialize
+updateWordDisplay();
+letterInput.focus();
+</script>
+
+</body>
+</html>
